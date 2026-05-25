@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VibeFlow - 移动端APP预览</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .phone-frame {
+            width: 375px;
+            height: 667px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        /* 通用样式 */
+        .header {
+            padding: 50px 20px 15px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .back-btn {
+            font-size: 28px;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        /* TabBar */
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            background: white;
+            padding: 8px 0;
+            padding-bottom: calc(8px + env(safe-area-inset-bottom));
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .tab-item.active {
+            color: #007bff;
+        }
+        
+        .tab-icon {
+            font-size: 24px;
+        }
+        
+        .tab-text {
+            font-size: 11px;
+        }
+        
+        /* 首页 */
+        .home-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 70px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            padding: 15px 20px;
+            gap: 20px;
+            overflow-x: auto;
+        }
+        
+        .nav-tab {
+            font-size: 16px;
+            color: #666;
+            padding: 5px 0;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .nav-tab.active {
+            color: #007bff;
+            font-weight: 600;
+            border-bottom: 2px solid #007bff;
+        }
+        
+        .video-card {
+            margin: 0 20px 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .video-cover {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+        }
+        
+        .video-info {
+            padding: 15px;
+            background: white;
+        }
+        
+        /* 个人主页 */
+        .profile-header {
+            padding: 60px 20px 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        
+        /* 菜单 */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            background: white;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        
+        .menu-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+        
+        /* 其他页面 */
+        .page-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #666;
+        }
+        
+        .page-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            padding: 12px 30px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- 首页 -->
+        <div id="home" class="screen active">
+            <div class="header" style="padding-top: 50px;">
+                <div style="font-size: 22px; font-weight: 700; color: #007bff;">VibeFlow</div>
+                <div style="display: flex; gap: 15px;">
+                    <span style="font-size: 24px; cursor: pointer;" onclick="navigateTo('search')">🔍</span>
+                    <span style="font-size: 24px; cursor: pointer;" onclick="switchTab('profile')">👤</span>
+                </div>
+            </div>
+            <div class="nav-tabs">
+                <div class="nav-tab active">推荐</div>
+                <div class="nav-tab" onclick="navigateTo('follow')">关注</div>
+                <div class="nav-tab" onclick="navigateTo('live')">直播</div>
+                <div class="nav-tab">音乐</div>
+                <div class="nav-tab">游戏</div>
+            </div>
+            <div class="home-content">
+                <div class="video-card" onclick="navigateTo('video')">
+                    <div class="video-cover">🎬</div>
+                    <div class="video-info">
+                        <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                            <span style="font-weight: 500;">环球旅行家</span>
+                            <span style="margin-left: 8px; font-size: 12px; color: #999; background: #f0f0f0; padding: 2px 8px; border-radius: 10px;">已关注</span>
+                        </div>
+                        <div style="font-size: 15px; color: #333; margin-bottom: 8px;">探索大自然的神奇：冰岛极致航拍之旅</div>
+                        <div style="font-size: 13px; color: #999;">2.4w 赞 · 1.2w 评论</div>
+                    </div>
+                </div>
+                
+                <div class="video-card" onclick="navigateTo('video')">
+                    <div class="video-cover" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🎵</div>
+                    <div class="video-info">
+                        <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                            <span style="font-weight: 500;">极客阿强</span>
+                        </div>
+                        <div style="font-size: 15px; color: #333; margin-bottom: 8px;">2024最火赛博朋克风装机指南</div>
+                        <div style="font-size: 13px; color: #999;">1.8w 赞 · 1.0w 评论</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-bar">
+                <div class="tab-item active" onclick="switchTab('home')">
+                    <span class="tab-icon">🏠</span>
+                    <span class="tab-text">首页</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('create')">
+                    <span class="tab-icon">✏️</span>
+                    <span class="tab-text">发布</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('message')">
+                    <span class="tab-icon">💬</span>
+                    <span class="tab-text">消息</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('profile')">
+                    <span class="tab-icon">👤</span>
+                    <span class="tab-text">我的</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 视频播放页 -->
+        <div id="video" class="screen">
+            <div class="header" style="position: absolute; top: 0; left: 0; right: 0; background: transparent; z-index: 10;">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span style="flex: 1;"></span>
+                <span style="font-size: 24px; cursor: pointer;">🔍</span>
+            </div>
+            <div style="flex: 1; background: #000; display: flex; align-items: center; justify-content: center; color: white; font-size: 48px;">
+                ▶️
+            </div>
+            <div style="padding: 20px; background: #1a1a1a; color: white;">
+                <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">@李小白摄影师</div>
+                <div style="font-size: 14px; color: #ccc; margin-bottom: 15px;">捕捉大自然的极致瞬间，这次拍摄筹备了两个月，终于等到了最美的日落。</div>
+                <div style="display: flex; justify-content: space-around; margin-top: 20px;">
+                    <div class="menu-item" style="background: transparent; padding: 10px; cursor: pointer;">
+                        <span>👍 1.8w</span>
+                    </div>
+                    <div class="menu-item" style="background: transparent; padding: 10px; cursor: pointer;">
+                        <span>💬 评论</span>
+                    </div>
+                    <div class="menu-item" style="background: transparent; padding: 10px; cursor: pointer;" onclick="navigateTo('otherProfile')">
+                        <span>👤 博主</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 个人主页 -->
+        <div id="profile" class="screen">
+            <div class="profile-header">
+                <div class="avatar">👩</div>
+                <div style="font-size: 20px; font-weight: 600; margin-bottom: 5px;">林小悦 Echo</div>
+                <div style="font-size: 14px; opacity: 0.8;">@echovibe_01</div>
+                <div style="display: flex; justify-content: center; gap: 30px; margin-top: 20px;">
+                    <div>
+                        <div style="font-size: 20px; font-weight: 600;">128</div>
+                        <div style="font-size: 12px;">关注</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 20px; font-weight: 600;">4.2w</div>
+                        <div style="font-size: 12px;">粉丝</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 20px; font-weight: 600;">15.8w</div>
+                        <div style="font-size: 12px;">获赞</div>
+                    </div>
+                </div>
+            </div>
+            <div style="flex: 1; background: #f5f5f5; padding-bottom: 70px; overflow-y: auto;">
+                <div class="menu-item" onclick="navigateTo('creator')">
+                    <div class="menu-icon" style="background: #fff3e0;">🎨</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">创作者中心</div>
+                        <div style="font-size: 13px; color: #999;">查看详细作品分析与收益</div>
+                    </div>
+                    <span>›</span>
+                </div>
+                <div class="menu-item" onclick="navigateTo('vip')">
+                    <div class="menu-icon" style="background: #fff8e1;">👑</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">会员中心</div>
+                        <div style="font-size: 13px; color: #999;">解锁专属权益</div>
+                    </div>
+                    <span>›</span>
+                </div>
+                <div class="menu-item" onclick="navigateTo('editProfile')">
+                    <div class="menu-icon" style="background: #e3f2fd;">✏️</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">编辑资料</div>
+                    </div>
+                    <span>›</span>
+                </div>
+            </div>
+            <div class="tab-bar">
+                <div class="tab-item" onclick="switchTab('home')">
+                    <span class="tab-icon">🏠</span>
+                    <span class="tab-text">首页</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('create')">
+                    <span class="tab-icon">✏️</span>
+                    <span class="tab-text">发布</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('message')">
+                    <span class="tab-icon">💬</span>
+                    <span class="tab-text">消息</span>
+                </div>
+                <div class="tab-item active" onclick="switchTab('profile')">
+                    <span class="tab-icon">👤</span>
+                    <span class="tab-text">我的</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 消息页 -->
+        <div id="message" class="screen">
+            <div class="header">
+                <span class="header-title">消息</span>
+                <div style="display: flex; gap: 15px;">
+                    <span style="font-size: 24px; cursor: pointer;" onclick="navigateTo('search')">🔍</span>
+                    <span style="font-size: 24px;">⚙️</span>
+                </div>
+            </div>
+            <div style="flex: 1; background: #f5f5f5; padding-bottom: 70px; overflow-y: auto;">
+                <div class="menu-item" onclick="navigateTo('chat')">
+                    <div class="menu-icon" style="background: #e3f2fd; border-radius: 50%;">👩</div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-weight: 500;">林小悦</span>
+                            <span style="font-size: 12px; color: #999;">10:24</span>
+                        </div>
+                        <div style="font-size: 13px; color: #666; margin-top: 4px;">上次你发的那个旅行视频太赞了...</div>
+                    </div>
+                    <div style="width: 20px; height: 20px; background: #ff4757; border-radius: 50%; font-size: 11px; color: white; display: flex; align-items: center; justify-content: center;">3</div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('workshop')">
+                    <div class="menu-icon" style="background: #fff3e0; border-radius: 10px;">🎨</div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-weight: 500;">创意工坊</span>
+                            <span style="font-size: 12px; color: #999;">昨天</span>
+                        </div>
+                        <div style="font-size: 13px; color: #666; margin-top: 4px;">新功能上线提示：现在支持4K 60帧视频</div>
+                    </div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('notification')">
+                    <div class="menu-icon" style="background: #e8f5e9; border-radius: 10px;">🤖</div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-weight: 500;">VibeFlow助手</span>
+                            <span style="font-size: 12px; color: #999;">3天前</span>
+                        </div>
+                        <div style="font-size: 13px; color: #666; margin-top: 4px;">有什么问题可以问我哦~</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-bar">
+                <div class="tab-item" onclick="switchTab('home')">
+                    <span class="tab-icon">🏠</span>
+                    <span class="tab-text">首页</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('create')">
+                    <span class="tab-icon">✏️</span>
+                    <span class="tab-text">发布</span>
+                </div>
+                <div class="tab-item active" onclick="switchTab('message')">
+                    <span class="tab-icon">💬</span>
+                    <span class="tab-text">消息</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('profile')">
+                    <span class="tab-icon">👤</span>
+                    <span class="tab-text">我的</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 发布页 -->
+        <div id="create" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">编辑并发</span>
+                <div style="display: flex; gap: 15px;">
+                    <span style="color: #666; cursor: pointer;">保存草稿</span>
+                    <span style="color: #007bff; font-weight: 500; cursor: pointer;" onclick="switchTab('home')">下一步</span>
+                </div>
+            </div>
+            <div class="page-content" style="padding: 20px;">
+                <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; margin-bottom: 20px;">
+                    🎬
+                </div>
+                <div style="font-size: 16px; color: #333; margin-bottom: 10px;">视频预览区域</div>
+                <div style="font-size: 14px; color: #999; text-align: center;">（可点击添加视频、剪辑、配乐等操作）</div>
+            </div>
+            <div class="tab-bar">
+                <div class="tab-item" onclick="switchTab('home')">
+                    <span class="tab-icon">🏠</span>
+                    <span class="tab-text">首页</span>
+                </div>
+                <div class="tab-item active" onclick="switchTab('create')">
+                    <span class="tab-icon">✏️</span>
+                    <span class="tab-text">发布</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('message')">
+                    <span class="tab-icon">💬</span>
+                    <span class="tab-text">消息</span>
+                </div>
+                <div class="tab-item" onclick="switchTab('profile')">
+                    <span class="tab-icon">👤</span>
+                    <span class="tab-text">我的</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 会员中心 -->
+        <div id="vip" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">会员中心</span>
+                <span></span>
+            </div>
+            <div style="flex: 1; background: #f5f5f5; overflow-y: auto;">
+                <div style="margin: 20px; padding: 25px; background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%); border-radius: 16px; color: white;">
+                    <div style="font-size: 24px; font-weight: 600; margin-bottom: 8px;">👑 VibeFlow VIP</div>
+                    <div style="font-size: 14px; opacity: 0.9;">尊享专属权益</div>
+                    <button class="btn-primary" style="background: white; color: #ffa500; margin-top: 15px;" onclick="navigateTo('vipPlan')">开通会员</button>
+                </div>
+                <div class="menu-item" onclick="navigateTo('vipBenefits')">
+                    <div class="menu-icon" style="background: #fff3e0;">🎁</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">全部12项权益</div>
+                    </div>
+                    <span>›</span>
+                </div>
+                <div class="menu-item" onclick="navigateTo('monetize')">
+                    <div class="menu-icon" style="background: #e8f5e9;">💰</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">创作者变现中心</div>
+                    </div>
+                    <span>›</span>
+                </div>
+                <div class="menu-item" onclick="navigateTo('service')">
+                    <div class="menu-icon" style="background: #e3f2fd;">💬</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">专属客服</div>
+                    </div>
+                    <span>›</span>
+                </div>
+                <div class="menu-item" onclick="navigateTo('agreement')">
+                    <div class="menu-icon" style="background: #f3e5f5;">📄</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">用户服务协议</div>
+                    </div>
+                    <span>›</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 通用页面模板 -->
+        <div id="follow" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">关注页</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">👥</div>
+                <div class="page-title">关注页</div>
+                <div>查看你关注的创作者动态</div>
+            </div>
+        </div>
+        
+        <div id="live" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">直播页</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">📺</div>
+                <div class="page-title">直播页</div>
+                <div>发现精彩直播内容</div>
+            </div>
+        </div>
+        
+        <div id="search" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">搜索</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">🔍</div>
+                <div class="page-title">搜索页</div>
+                <div>搜索视频、用户和话题</div>
+            </div>
+        </div>
+        
+        <div id="chat" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">私信聊天</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">💬</div>
+                <div class="page-title">私信聊天页</div>
+                <div>与好友畅聊</div>
+            </div>
+        </div>
+        
+        <div id="creator" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">创作者中心</span>
+                <span></span>
+            </div>
+            <div style="flex: 1; background: #f5f5f5; overflow-y: auto;">
+                <div style="margin: 20px; padding: 25px; background: white; border-radius: 16px; display: flex; justify-content: space-around;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 22px; font-weight: 600; color: #007bff;">15.8w</div>
+                        <div style="font-size: 13px; color: #999; margin-top: 5px;">总获赞</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 22px; font-weight: 600; color: #007bff;">4.2w</div>
+                        <div style="font-size: 13px; color: #999; margin-top: 5px;">粉丝数</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 22px; font-weight: 600; color: #007bff;">24</div>
+                        <div style="font-size: 13px; color: #999; margin-top: 5px;">作品数</div>
+                    </div>
+                </div>
+                <div class="menu-item" onclick="navigateTo('analytics')">
+                    <div class="menu-icon" style="background: #e3f2fd;">📊</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">作品分析</div>
+                        <div style="font-size: 13px; color: #999;">查看详细数据报告</div>
+                    </div>
+                    <span>›</span>
+                </div>
+                <div class="menu-item" onclick="navigateTo('monetize')">
+                    <div class="menu-icon" style="background: #fff3e0;">💰</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">变现中心</div>
+                        <div style="font-size: 13px; color: #999;">开启你的变现之路</div>
+                    </div>
+                    <span>›</span>
+                </div>
+                <div class="menu-item" onclick="navigateTo('workshop')">
+                    <div class="menu-icon" style="background: #f3e5f5;">🎨</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">创意工坊</div>
+                        <div style="font-size: 13px; color: #999;">学习创作技巧</div>
+                    </div>
+                    <span>›</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 其他页面占位 -->
+        <div id="analytics" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">作品分析与收益</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">📊</div>
+                <div class="page-title">作品分析与收益</div>
+                <div>查看你的作品数据和收益</div>
+            </div>
+        </div>
+        
+        <div id="monetize" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">创作者变现中心</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">💰</div>
+                <div class="page-title">创作者变现中心</div>
+                <div>开启你的变现之路</div>
+            </div>
+        </div>
+        
+        <div id="related" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">相关视频推荐</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">🎬</div>
+                <div class="page-title">相关视频推荐</div>
+                <div>发现更多精彩内容</div>
+            </div>
+        </div>
+        
+        <div id="editProfile" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">编辑资料</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">✏️</div>
+                <div class="page-title">编辑资料页</div>
+                <div>完善你的个人信息</div>
+            </div>
+        </div>
+        
+        <div id="vipBenefits" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">会员全部权益</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">🎁</div>
+                <div class="page-title">会员全部权益</div>
+                <div>查看所有VIP专属权益</div>
+            </div>
+        </div>
+        
+        <div id="vipPlan" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">会员订阅方案</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">💳</div>
+                <div class="page-title">会员订阅方案</div>
+                <div>选择适合你的订阅方案</div>
+            </div>
+        </div>
+        
+        <div id="notification" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">系统通知</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">🔔</div>
+                <div class="page-title">系统通知详情</div>
+                <div>查看系统通知消息</div>
+            </div>
+        </div>
+        
+        <div id="workshop" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">创意工坊</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">🎨</div>
+                <div class="page-title">创意工坊</div>
+                <div>学习创作技巧</div>
+            </div>
+        </div>
+        
+        <div id="agreement" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">用户服务协议</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">📄</div>
+                <div class="page-title">用户服务协议</div>
+                <div>查看服务条款</div>
+            </div>
+        </div>
+        
+        <div id="service" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">客服</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">💬</div>
+                <div class="page-title">客服页</div>
+                <div>联系客服获取帮助</div>
+            </div>
+        </div>
+        
+        <div id="otherProfile" class="screen">
+            <div class="header">
+                <span class="back-btn" onclick="goBack()">‹</span>
+                <span class="header-title">个人主页</span>
+                <span></span>
+            </div>
+            <div class="page-content">
+                <div class="page-icon">👤</div>
+                <div class="page-title">他人主页</div>
+                <div>查看其他用户的主页</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let history = ['home'];
+        
+        function navigateTo(pageId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            history.push(pageId);
+        }
+        
+        function goBack() {
+            if (history.length > 1) {
+                history.pop();
+                const prevPage = history[history.length - 1];
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(prevPage).classList.add('active');
+            }
+        }
+        
+        function switchTab(tabId) {
+            history = [tabId];
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
